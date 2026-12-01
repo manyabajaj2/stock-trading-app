@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # applied to EVERY route: never trust an X-User-Id the client sends
+          default-filters:
+            - RemoveRequestHeader=X-User-Id
+            - RemoveRequestHeader=X-User-Email
+
+          routes:
+            # ---- public: no token needed ----
+            - id: user-auth
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/register,/api/v1/users/login
+
+            # ---- protected: JwtAuthFilter checks the token ----
+            - id: user-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/v1/users/**
+              filters:
+                - JwtAuthFilter
+
+            - id: market-data-service
+              uri: http://localhost:8082
+              predicates:
+                - Path=/api/v1/market/**
+              filters:
+                - JwtAuthFilter
+
+            - id: order-service
+              uri: http://localhost:8083
+              predicates:
+                - Path=/api/v1/orders/**
+              filters:
+                - JwtAuthFilter
+
+            - id: portfolio-service
+              uri: http://localhost:8084
+              predicates:
+                - Path=/api/v1/portfolio/**
+              filters:
+                - JwtAuthFilter
+
+server:
+  port: 8080
+
+jwt:
+  # must match user-service's jwt.secret, otherwise every token is rejected
+  secret: ${JWT_SECRET:local-dev-secret-key-change-me-must-be-32-plus-chars}

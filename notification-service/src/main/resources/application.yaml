@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: notification-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest   # new consumer group starts from the oldest unread message
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"                    # allow any type to be read
+        spring.json.value.default.type: java.util.HashMap    # JSON -> Map<String, Object>
+        spring.json.use.type.headers: false                  # ignore the producer's type header
+
+server:
+  port: 8085
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
